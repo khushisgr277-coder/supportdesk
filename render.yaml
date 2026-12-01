@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: supportdesk-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: CLIENT_URL
+        fromService:
+          type: web
+          name: supportdesk-frontend
+          envVarKey: RENDER_EXTERNAL_URL
+
+  - type: web
+    name: supportdesk-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: supportdesk-api
+          envVarKey: RENDER_EXTERNAL_URL

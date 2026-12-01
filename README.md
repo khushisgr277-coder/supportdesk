@@ -19,6 +19,18 @@ For MongoDB Atlas, create a database user, allow the development machine's IP in
 
 Optional sample data: run `npm run seed` in the backend terminal. This clears the `tickets` collection in the configured database, then inserts three examples.
 
+## Deploy to Render
+
+The root `render.yaml` defines a Render Blueprint with a static React site and an Express API. It wires the frontend API URL and backend CORS origin automatically and includes a rewrite for React Router routes.
+
+1. Create a MongoDB Atlas cluster and a database user with a strong password. In Atlas, add the database name `supportdesk` to the connection string and copy its `mongodb+srv://...` URI.
+2. In Atlas Network Access, permit connections from the deployed API. If your hosting plan does not provide fixed outbound IPs, Atlas may require `0.0.0.0/0`; that allows connections from anywhere, so use a strong database password and least-privilege database user. Restrict the list to your host's egress addresses whenever available.
+3. In Render, choose **New → Blueprint**, connect `khushisgr277-coder/supportdesk`, and use the `master` branch. Render reads `render.yaml` and creates the API and frontend services.
+4. When prompted, set `MONGODB_URI` to the Atlas URI. Keep it in Render's environment settings; never put it in a committed `.env` file.
+5. Wait for both services to show **Live**. Open the frontend's Render URL. The API health endpoint is `<API service URL>/api/health`.
+
+Render's free web services spin down after 15 minutes without traffic and may take a short time to wake up on the next request. The static frontend remains served from Render's CDN.
+
 ## API
 
 All endpoints are under `/api` and return JSON except successful deletes (204). Errors use `{ "message": "..." }`.
